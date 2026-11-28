@@ -1,109 +1,97 @@
-enum IpTpye {
-    V4(u32, u32, u32, u32),
-    V6(u32, u32, u32, u32, u32, u32),
-}
+use core::num;
 
-struct IpAddress {
-    ip_type: IpTpye,
-    addr: String,
-}
-
-enum Message {
-    Quite,
-    Move { x: u32, y: u32 },
-    Write(String),
-    ChangeColor(i32, i32, i32),
-}
-
-impl Message {
-    fn do_something() {
-        println!("Silly Function");
-    }
+#[derive(Debug)]
+enum IpKind {
+    V4(i32, i32, i32, i32),
+    V6,
 }
 
 #[derive(Debug)]
-enum UsState {
-    California,
-    Alaska,
-    Alabama,
+enum MessageVarient {
+    Quit,
+    Point { x: i32, y: i32 },
+    Tuple(String, i32),
 }
 
-enum Coin {
+impl MessageVarient {
+    fn do_something() {
+        println!("Doing some stuff");
+    }
+}
+
+/*
+enum Option<T> {
+    Some(T),
+    None
+}
+*/
+
+#[derive(Debug)]
+enum UsState {
+    Alaska,
+    Arizona,
+    California,
+}
+
+enum Coins {
     Penny,
-    Nickel,
+    Nickle,
     Dime,
     Quater(UsState),
 }
 
 fn main() {
-    let v4 = IpTpye::V4;
-    let v6 = IpTpye::V6;
+    let ip_kind = IpKind::V4(121, 0, 0, 1);
+    println!("{:?}", ip_kind);
 
-    // let addr = IpAddress{ip_type: IpTpye::V4, addr: String::from("127.0.0.1")};
-    let add = IpTpye::V4(127, 0, 0, 1);
+    let varient = MessageVarient::Quit;
+    println!("{:?}", varient);
 
-    // Option Enum
+    MessageVarient::do_something();
 
-    // enum Option<T> {
-    //     Some(T),
-    //     None,
-    // }
+    // Optional
+    let num = Some(5);
+    // let num: Option<i32> = None;
+    match num {
+        Some(x) => println!("x: {}", x),
+        None => println!("None"),
+    };
 
-    let some_number = Some(5);
-    let some_string = Some(String::from("something"));
+    let num = Some(10);
+    // let num: Option<i32> = None;
+    println!("num: {}", num.unwrap_or(0));
 
-    let none: Option<i32> = None;
+    value_in_cents(Coins::Quater(UsState::Arizona));
+    println!("{:?}", plus_one(Some(4)));
+    println!("{:?}", plus_one(None));
 
-    let x = 10;
-    let y = Some(2);
-    // let y: Option<i32> = None;
+    // If Let
+    let some_val = Some(3);
+    match some_val {
+        Some(3) => println!("found 3"),
+        _ => (),
+    }
 
-    // let sum = x + y;
-    let sum = x + y.unwrap_or(0);
-    println!("SUM: {}", sum);
-
-    println!("Cents: {}", value_in_cents(Coin::Dime));
-    println!("Cents: {}", value_in_cents(Coin::Penny));
-    println!("Cents: {}", value_in_cents(Coin::Quater(UsState::Alaska)));
-
-    let five = Some(5);
-    let six = plus_one(five);
-
-    println!("Six: {}", six.unwrap_or(0));
-    let none = plus_one(None);
-
-    print_val_if_present(Some(3));
-    print_val_if_present(None);
+    if let Some(3) = some_val {
+        println!("found 3");
+    }
 }
 
-fn route(v: IpTpye) {}
-
-fn value_in_cents(coin: Coin) -> i32 {
+fn value_in_cents(coin: Coins) -> u8 {
     match coin {
-        Coin::Penny => {
-            println!("Lucky penny");
-            1
-        }
-        Coin::Nickel => 5,
-        Coin::Dime => 10,
-        Coin::Quater(state) => {
-            println!("Quater is from {:#?}", state);
+        Coins::Penny => 1,
+        Coins::Nickle => 5,
+        Coins::Dime => 10,
+        Coins::Quater(state) => {
+            println!("State: {:?}", state);
             25
         }
     }
 }
 
-fn plus_one(x: Option<i32>) -> Option<i32> {
-    match x {
-        // None => None,
-        Some(i) => Some(i + 1),
+fn plus_one(option: Option<i32>) -> Option<i32> {
+    match option {
+        Some(x) => Some(x + 1),
         _ => None,
-    }
-}
-
-fn print_val_if_present(x: Option<i32>) {
-    match x {
-        Some(i) => println!("Value Present {}", i),
-        _ => (),
     }
 }

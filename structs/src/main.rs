@@ -1,115 +1,78 @@
-struct Alien {
+#[derive(Debug)]
+struct User {
     username: String,
     email: String,
-    signin_count: u64,
-    active: bool,
+    sign_in_count: u64,
+    is_active: bool,
 }
 
-#[derive(Debug)]
-struct Rectangle {
-    width: i32,
-    height: i32,
-}
-
-impl Rectangle {
-    fn area(&self) -> i32 {
-        self.height * self.width
+impl User {
+    fn deactivate_user(&mut self) {
+        self.is_active = false;
     }
 
-    fn can_hold(&self, other: &Rectangle) -> bool {
-        self.width > other.width && self.height > other.height
+    fn to_string(&self) -> String {
+        format!("User({}, {}, {}, {})", self.username, self.email, self.sign_in_count, self.is_active)
+    }
+
+    fn get_username(&self) -> String {
+        return self.username.clone();
     }
 }
 
-impl Rectangle {
-    // equivalent to static method
-    fn square(size: i32) -> Rectangle {
-        Rectangle {
-            width: size,
-            height: size,
+impl User {
+    fn new(username: String, email: String) -> User {
+        User {
+            username,
+            email,
+            sign_in_count: 0,
+            is_active: true,
         }
+    }
+
+    fn equals(&self, other: &User) -> bool {
+        return self.username == other.username && self.email == other.email;
     }
 }
 
 // Tuple Struct
-
 struct Color(i32, i32, i32);
+
+#[derive(Debug)]
 struct Point(i32, i32, i32);
 
 fn main() {
-    let bob = Alien {
+    let bob = User {
         username: String::from("Bob"),
-        email: String::from("bob@alien.com"),
-        signin_count: 0,
-        active: true,
+        email: String::from("bob@dev.in"),
+        sign_in_count: 0,
+        is_active: true,
     };
-    let username = bob.username;
+    println!("{} -> {:?}", bob.username, bob);
 
-    println!("Username: {}", username);
-
-    // mutate value
-    let mut kim = Alien {
-        username: String::from("Kim"),
-        email: String::from("kim@alien.com"),
-        signin_count: 0,
-        active: true,
+    let mut tim = User {
+        username: String::from("Tim"),
+        email: String::from("tim@dev.in"),
+        sign_in_count: 0,
+        is_active: true,
     };
-    println!("Username: {}", kim.username);
+    println!("{}", tim.username);
 
-    kim.username = String::from("Jhon");
-    println!("Username: {}", kim.username);
+    tim.username = String::from("Timmy");
+    println!("{}", tim.username);
 
-    let tim = build_alien(String::from("tim@test.com"), String::from("Tim"));
+    let kate = User::new(String::from("Kate"), String::from("kate@dev.in"));
+    println!("{:?}", kate);
 
-    let rob = Alien {
-        username: String::from("Rob"),
-        email: String::from("rob@test.com"),
-        ..tim
+    let pam = User {
+        username: String::from("Pam"),
+        email: String::from("pam@dev.in"),
+        ..kate
     };
+    println!("{:?}", pam);
 
-    let rect = Rectangle {
-        width: 10,
-        height: 20,
-    };
-    // println!("Area: {}", area(&rect));
-    println!("Rectangle: {:?}", rect);
-    println!("Rectangle: {:#?}", rect);
-    println!("Area: {}", rect.area());
+    let point = Point(1, 2, 3);
+    println!("{:?}", point);
 
-    let rect1 = Rectangle {
-        width: 10,
-        height: 20,
-    };
-
-    let rect2 = Rectangle {
-        width: 30,
-        height: 40,
-    };
-
-    println!("R1 canHolde R2: {}", rect1.can_hold(&rect2));
-    println!("R2 canHolde R1: {}", rect2.can_hold(&rect1));
-
-    let square = Rectangle::square(10);
-    println!("Square: {:#?}", square);
+    println!("{}", pam.to_string());
 }
-
-fn build_alien(email: String, username: String) -> Alien {
-    // Alien {
-    //     username: username,
-    //     email: email,
-    //     signin_count: 0,
-    //     active: true,
-    // };
-
-    // since the field are same as struct field.
-    Alien {
-        username,
-        email,
-        signin_count: 0,
-        active: true,
-    }
-}
-
-// fn area(rect: &Rectangle) -> i32 {
-//     rect.height * rect.width
-// }

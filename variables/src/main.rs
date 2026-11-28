@@ -1,123 +1,113 @@
+use std::{iter, range};
+
 fn main() {
-    // let x = 5; default imutable
-    let mut x = 5;
-    println!("x: {}", x);
+    const COUNT: u32 = 10_000; // not mutable/type-anotated
 
-    x = 6;
-    println!("x {}", x);
+    let x = 10;
+    println!("inmutable: {}", x);
 
-    const COUNT: u32 = 10_000;
+    // shadowing x
+    let mut x = 10;
+    println!("mutable: {}", x);
+    x = 1;
+    println!("mutable {}", x);
 
-    // shadowing
-    let y = 10;
-    println!("y: {}", y);
+    // Scalar datatypes (represent a single value)
+    let a: i32 = 10;
+    let b: i32 = 0b101;
+    let c: i32 = 0xfff;
+    let d: i32 = 0o10;
+    let e: u8 = b'a';
 
-    let y = 30;
-    println!("y: {}", y);
+    let f = 1.2;
+    let g: f32 = 0.2;
 
-    let y = "ten";
-    println!("y: {}", y);
+    let h: bool = true;
+    let i: bool = false;
 
-    // Scalar Datatype
+    let j: char = 'A';
 
-    // integer (default i32)
-    let a = 10_000; // decimal
-    let b = 0xFF; // hex
-    let c = 0o10; // octal
-    let d = 0b1010; // binary
-    let e = b'A'; // u8 only
+    // Compound datatype
+    let tup: (&str, u32) = ("Spongebob", 12);
 
-    // decimals (default f64)
-    let f = 20.32323;
-    let g: f32 = 20.43;
+    // destructuring
+    let (name, age) = tup;
+    println!("(name: {}, age: {})", name, age);
 
-    // bool
-    let h = true;
-    let i = false;
+    // point
+    let name = tup.0;
+    let age = tup.1;
+    println!("(name: {}, age: {})", name, age);
 
-    // char
-    let j = 'A';
-    let k = '😍';
+    let arr: [i32; 4] = [1, 2, 3, 4];
+    println!("arr: {:?}", arr);
 
-    // Compound DataType
+    let empty_arr = [0; 4];
+    println!("arr: {:?}", empty_arr);
 
-    // tuple
-    let tup = ("Bob", 20);
-    let (name, age) = tup; // destructuring
-    println!("Name: {}, Age: {}", name, age);
-
-    let age = tup.1; // dot operation
-    println!("Age: {}", age);
-
-    // array
-    let arr = [1, 2, 3, 4];
-    let ele = arr[0];
-    println!("Arrray Ele {}", ele);
-
-    let arr2 = [0; 4]; // [0, 0, 0, 0]
-
-    // Function
-    let sum = my_fn(10, 10);
-    println!("Sum {}", sum);
+    // Functions
+    do_something();
+    let result = fibo(7);
+    println!("Result fibo(7): {}", result);
 
     // Conditions
-    let number = 10;
-    if number > 10 {
-        println!("greater than 10");
-    } else if number < 10 {
-        println!("less than 10");
+    let a = 10;
+    if a > 10 {
+        println!("A is greater than 10");
+    } else if a < 10 {
+        println!("A is less than 10");
     } else {
-        println!("equal to 10");
+        println!("A is equal to 10");
     }
 
     let condition = true;
-    let value = if condition { 20 } else { 30 };
+    let value = if condition { -10 } else { 10 };
+    println!("{}", value);
 
-    // Loops
-
-    // loop
-    let mut count = 0;
-    // loop {
-    //     count += 1;
-    //     if count == 10 {
-    //         break;
-    //     }
-    // }
-
-    let result = loop {
-        count += 1;
-        if count == 10 {
-            break count;
+    // Loop
+    let mut i = 0;
+    loop {
+        println!("Inside loop i: {}", i);
+        i += 1;
+        if i >= 10 {
+            break;
         }
-    };
-
-    println!("Counter {}", result);
-
-    // while
-
-    let mut count = 3;
-    while count > 0 {
-        println!("Inside while");
-        count -= 1;
     }
 
-    // for
+    i = 0;
+    while (i < 10) {
+        println!("Inside while i: {}", i);
+        i += 1;
+    }
 
-    let arr = [10, 20, 30];
+    for i in 0..10 {
+        println!("For Loop: {}", i);
+    }
+
+    let arr = [10, 20, 30, 40];
+    for i in arr {
+        println!("{}", i);
+    }
+
     for i in arr.iter() {
-        println!("I: {}", i);
+        println!("{}", i);
     }
 
-    for num in 1..4 {
-        println!("#{}", num);
-    }
+    // Comments
+    
+    /*
+      Block Comments
+    */
 }
 
-fn my_fn(x: i32, y: i32) -> i32 {
-    println!("x: {}", x);
-    println!("y: {}", y);
-    println!("My Funtion");
+fn do_something() {
+    println!("Calling do_something()...");
+}
 
-    // return x + y;
-    x + y
+fn fibo(n: i32) -> i32 {
+    if n < 2 {
+        return n;
+    }
+
+    fibo(n - 1) + fibo(n - 2)
 }

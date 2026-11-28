@@ -1,127 +1,129 @@
+/*
+-------- Ownership Rules --------
+
+1. Each value in rust has varaible, that is called its owner.
+2. There can only be one owner at a time.
+3. When the owner goes out of scope, the value will be drop.
+*/
+
 fn main() {
-    /*
-    Ownership Rules:
-    - Each value has variable that is call its owner
-    - There can only be one owner at a time
-    - When owner go out of scop the value gets dropped.
-    */
-
-    // x is not valid here because not declare
     {
-        let x = String::from("hello"); // x is valid from this point
-        // do stuff with x
-    } // scope end, so x is not valid after this
+        // s is not valid here, since it is not declare
+        let s = String::from("hello"); // s comes to life from this point.
+        println!("s: {}", s) // can do stuff with s
+    } // s is no longer valid, since the scope for s get over
 
-    let a = 10;
-    let b = a; // copy
-
-    let s1 = String::from("value");
-    // let s2 = s1; // move not copy
-    let s2 = s1.clone(); // copy
-
-    println!("S1 {}", s1);
-
-    let s = String::from("hello");
-    take_ownership(s);
-
-    // println!("S {}", s); // error
-
-    let s1 = give_ownership();
-    let s2 = String::from("value");
-    let s3 = takes_and_giveback(s2);
-
-    // println!("{}", s2); // s2 is invalid here
-    println!("S1 {}, S3 {}", s1, s3);
-
-    // References
-
-    /*
-    References Rules:
-    - At one time we can have only one mut ref or mutiple unmutable ref
-    - Must be valid not dangle
-    */
+    let x = 5;
+    let y = x; // Copy Value
 
     let s1 = String::from("Hello");
-    // let (s2, len) = calculate_str(s);
-    let len = calculate_str(&s1);
+    // let s2 = s1.clone();
 
-    println!("S: {}, len: {}", s1, len);
+    let s2 = s1; // Move (not shallow copy)
 
-    // only have one mutable ref to the varaible in scope
-    let mut s1 = String::from("Hello");
-    println!("S1: {}", s1);
+    // println!("s1: {}", s1); // s1 no longer valid, after this point.
+    println!("s2: {}", s2);
 
-    change(&mut s1);
-    println!("S1: {}", s1);
+    // Take ownership
+    let n = 32;
+    makes_copy(n);
+    println!("n: {}", n);
 
-    let s = String::from("value");
-    let s1 = &s;
-    let s2 = &s;
+    let s = String::from("Hello");
+    take_ownership(s);
+    // println!("{}", s); // s no longer valid after this point.
 
-    // can not have mutiple mutable ref and also if unmutable ref exist
-    // let s3 = &mut s;
+    // Give ownership
+    let s = gives_ownership();
+    println!("s: {}", s);
 
-    // Slice
+    // Take and Give Back
+    let s1 = String::from("Hello");
+    let s1 = takes_and_give_back(s1);
+
+    println!("s1: {}", s1);
+
+    /*
+    ------------- References -------------
+
+    1. At given type we can have one mutable refernce or mutiple immutale refrence at any given time
+    2. Refrence must be valid, not dangling
+    */
 
     let s = String::from("Hello World");
-    let i = first_word(&s);
+    // let (length, s) = calculate_length(s);
 
-    println!("I: {}", i);
+    let length = calculate_length(&s);
+    println!("s: {}, len: {}", length, s);
 
-    // let hello = &s[0..5];
-    let hello = &s[..5];
+    let mut word = String::from("hello");
+    println!("word: {}", word);
+    change(&mut word);
+    println!("word: {}", word);
 
-    // let world = &s[6..11];
-    let world = &s[6..];
-    println!("S1: {}, S2: {}", hello, world);
+    let mut a = String::from("hello");
+    let r1 = &a;
+    let r2 = &a;
+    // let r3 = &mut a // not allow her
+    println!("r1: {}, r2: {}", r1, r2);
 
-    println!("First World: {}", first_word(&s));
+    // r1, r2 out of scope
+    let r3 = &mut a;
+    println!("r3: {}", r3);
+
+    // Slice
+    let s = String::from("Hello World");
+    println!("first word: {}", first_word(&s));
+}
+
+fn makes_copy(n: i32) {
+    // n is copy
+    println!("n: {}", n);
 }
 
 fn take_ownership(s: String) {
-    println!("String {}", s);
+    println!("s: {}", s);
 }
 
-fn give_ownership() -> String {
-    let some_string = String::from("new string");
-    some_string
+fn gives_ownership() -> String {
+    let string = String::from("Value");
+    string
 }
 
-fn takes_and_giveback(s: String) -> String {
+fn takes_and_give_back(s: String) -> String {
     s
 }
 
-// fn calculate_str(s: String) -> (String, usize) {
+// fn calculate_length(s: String) -> (usize, String) {
 //     let len = s.len();
-//     (s, len)
+//     (len, s)
 // }
 
-// s is refence (borowing) imutable
-fn calculate_str(s: &String) -> usize {
-    let len = s.len();
-    len
+fn calculate_length(s: &String) -> usize {
+    // Borrowing value
+    s.len()
 }
 
 fn change(s: &mut String) {
-    s.push_str("World");
+    s.push_str("world");
 }
 
-// fn first_word(s: &String) -> usize {
-//     let bytes = s.as_bytes();
-//     for (i, &b) in bytes.iter().enumerate() {
-//         if b == b' ' {
-//             return i;
+// fn first_word(str: &String) -> usize {
+//     let bytes = str.as_bytes();
+//     for (indx, &value) in bytes.iter().enumerate() {
+//         if value == b' ' {
+//             return indx;
 //         }
 //     }
 
-//     return s.len();
+//     return str.len();
 // }
 
 fn first_word(s: &String) -> &str {
     let bytes = s.as_bytes();
-    for (i, &item) in bytes.iter().enumerate() {
-        if item == b' ' {
-            return &s[0..i + 1];
+    for (indx, &value) in bytes.iter().enumerate() {
+        if value == b' ' {
+            return &s[..indx];
         }
     }
 
